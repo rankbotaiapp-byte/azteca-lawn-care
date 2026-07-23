@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Azteca Lawn Care</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#0a0f07;color:#e8f5e9;font-family:'Segoe UI',sans-serif;max-width:430px;margin:0 auto;min-height:100vh;position:relative;}
+  .screen{display:none;padding-bottom:80px;min-height:100vh;}
+  .screen.active{display:block;}
+
+  /* TAB BAR */
+  .tab-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#0d1a08;border-top:1px solid #2d5016;display:flex;justify-content:space-around;align-items:center;padding:6px 0 10px;z-index:999;}
+  .tab{background:none;border:none;color:#5a7a4a;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:10px;transition:all 0.2s;}
+  .tab.tabon{color:#7cb342;}
+  .tab-icon{font-size:20px;}
+  .tab-label{font-size:9px;font-weight:600;letter-spacing:0.3px;}
+
+  /* HEADERS */
+  .app-header{background:linear-gradient(160deg,#0d1a08,#1a2e0d);padding:20px 16px 16px;border-bottom:1px solid #2d5016;}
+  .wordmark{font-size:22px;font-weight:800;color:#7cb342;letter-spacing:-0.5px;}
+  .wordmark span{color:#a5d06a;}
+  .header-sub{font-size:12px;color:#6a9c50;margin-top:2px;}
+  .screen-header{background:linear-gradient(160deg,#0d1a08,#1a2e0d);padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #2d5016;position:sticky;top:0;z-index:10;}
+  .screen-header h2{font-size:18px;font-weight:700;color:#7cb342;}
+  .back-btn{background:#1e3410;border:1px solid #2d5016;color:#7cb342;padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;}
+
+  /* CARDS */
+  .card{background:#111e0a;border:1px solid #1e3410;border-radius:16px;padding:16px;margin:12px 16px;}
+  .card-row{display:flex;gap:12px;margin:12px 16px;}
+  .card-half{background:#111e0a;border:1px solid #1e3410;border-radius:16px;padding:14px;flex:1;}
+
+  /* BUTTONS */
+  .btn-primary{background:linear-gradient(135deg,#2d5016,#4a7c28);color:#e8f5e9;border:none;border-radius:12px;padding:14px 24px;font-size:15px;font-weight:700;cursor:pointer;width:100%;transition:all 0.2s;}
+  .btn-primary:active{transform:scale(0.97);}
+  .btn-secondary{background:#1a2e0d;color:#7cb342;border:1px solid #2d5016;border-radius:12px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+  .btn-secondary:active{transform:scale(0.97);}
+  .btn-accent{background:#7cb342;color:#0a0f07;border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;}
+
+  /* HOME */
+  .hero{background:linear-gradient(160deg,#1a3a0a,#0d1a08);padding:24px 16px 20px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'🌿';position:absolute;font-size:120px;opacity:0.07;top:-10px;right:-20px;}
+  .hero-title{font-size:28px;font-weight:900;color:#7cb342;line-height:1.1;}
+  .hero-sub{font-size:13px;color:#8fba6a;margin:8px 0 20px;}
+  .stats-row{display:flex;gap:10px;margin:0 16px 4px;}
+  .stat-box{flex:1;background:#111e0a;border:1px solid #2d5016;border-radius:14px;padding:14px 10px;text-align:center;}
+  .stat-num{font-size:22px;font-weight:800;color:#7cb342;}
+  .stat-label{font-size:10px;color:#6a9c50;margin-top:2px;}
+  .section-title{font-size:14px;font-weight:700;color:#8fba6a;margin:16px 16px 8px;text-transform:uppercase;letter-spacing:0.8px;}
+  .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px;}
+  .quick-card{background:#111e0a;border:1px solid #1e3410;border-radius:14px;padding:16px;cursor:pointer;transition:all 0.2s;text-align:center;}
+  .quick-card:active{transform:scale(0.96);border-color:#7cb342;}
+  .quick-card .qi{font-size:28px;margin-bottom:6px;}
+  .quick-card .ql{font-size:12px;font-weight:600;color:#a5d06a;}
+  .notif-banner{background:#1a3a0a;border:1px solid #3d6b1e;border-radius:12px;padding:12px 14px;margin:12px 16px;display:flex;align-items:center;gap:10px;}
+  .notif-dot{width:8px;height:8px;background:#7cb342;border-radius:50%;flex-shrink:0;}
+
+  /* SERVICES */
+  .service-card{background:#111e0a;border:1px solid #1e3410;border-radius:16px;padding:16px;margin:10px 16px;cursor:pointer;transition:all 0.2s;}
+  .service-card:active{border-color:#7cb342;}
+  .service-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .service-name{font-size:16px;font-weight:700;color:#e8f5e9;}
+  .service-price{font-size:18px;font-weight:800;color:#7cb342;}
+  .service-desc{font-size:12px;color:#7a9e6a;margin:6px 0 12px;}
+  .service-badge{display:inline-block;background:#1a3a0a;border:1px solid #3d6b1e;color:#7cb342;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;margin-right:6px;}
+  .price-from{font-size:10px;color:#6a9c50;display:block;}
+
+  /* BOOKING */
+  .booking-step{background:#111e0a;border:1px solid #1e3410;border-radius:16px;padding:16px;margin:12px 16px;}
+  .step-label{font-size:11px;font-weight:700;color:#7cb342;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+  .date-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .date-pill{background:#1a2e0d;border:1px solid #2d5016;border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;transition:all 0.2s;}
+  .date-pill.selected{background:#2d5016;border-color:#7cb342;}
+  .date-day{font-size:9px;color:#7a9e6a;}
+  .date-num{font-size:16px;font-weight:700;color:#e8f5e9;}
+  .time-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+  .time-pill{background:#1a2e0d;border:1px solid #2d5016;border-radius:10px;padding:10px;text-align:center;font-size:13px;font-weight:600;color:#a5d06a;cursor:pointer;transition:all 0.2s;}
+  .time-pill.selected{background:#2d5016;border-color:#7cb342;color:#fff;}
+  .input-field{background:#1a2e0d;border:1px solid #2d5016;border-radius:12px;padding:12px 14px;color:#e8f5e9;font-size:14px;width:100%;margin-bottom:10px;outline:none;}
+  .input-field::placeholder{color:#4a7c28;}
+
+  /* MAP */
+  .map-placeholder{background:linear-gradient(135deg,#0d1a08,#1a3a0a);border:1px solid #2d5016;border-radius:16px;height:220px;margin:12px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+  .map-grid{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0.15;background-image:linear-gradient(#7cb342 1px,transparent 1px),linear-gradient(90deg,#7cb342 1px,transparent 1px);background-size:30px 30px;}
+  .map-pin{font-size:40px;z-index:1;}
+  .map-label{font-size:13px;color:#7cb342;font-weight:600;z-index:1;margin-top:6px;}
+  .map-sub{font-size:11px;color:#5a7a4a;z-index:1;}
+  .info-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #1a2e0d;}
+  .info-icon{font-size:20px;width:36px;text-align:center;}
+  .info-text .it{font-size:14px;color:#e8f5e9;font-weight:500;}
+  .info-text .is{font-size:11px;color:#5a7a4a;margin-top:2px;}
+
+  /* REVIEWS */
+  .rating-hero{background:linear-gradient(160deg,#1a3a0a,#0d1a08);padding:20px 16px;text-align:center;}
+  .big-rating{font-size:52px;font-weight:900;color:#7cb342;line-height:1;}
+  .stars-row{font-size:20px;margin:6px 0;}
+  .rating-count{font-size:12px;color:#6a9c50;}
+  .rating-bar-row{display:flex;align-items:center;gap:8px;margin:6px 0;}
+  .bar-label{font-size:12px;color:#8fba6a;width:12px;}
+  .bar-track{flex:1;background:#1a2e0d;border-radius:4px;height:6px;overflow:hidden;}
+  .bar-fill{background:linear-gradient(90deg,#2d5016,#7cb342);height:100%;border-radius:4px;}
+  .review-card{background:#111e0a;border:1px solid #1e3410;border-radius:14px;padding:14px;margin:10px 16px;}
+  .reviewer-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2d5016,#7cb342);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;}
+  .reviewer-name{font-size:14px;font-weight:700;color:#e8f5e9;}
+  .review-date{font-size:10px;color:#5a7a4a;}
+  .review-text{font-size:13px;color:#9ab88a;line-height:1.5;}
+
+  /* GALLERY */
+  .gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 16px;}
+  .gallery-item{border-radius:14px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px;position:relative;overflow:hidden;cursor:pointer;border:1px solid #1e3410;}
+  .gallery-item:active{transform:scale(0.97);}
+  .gi-label{font-size:10px;font-weight:600;color:#a5d06a;margin-top:6px;z-index:1;}
+  .gi-badge{position:absolute;top:8px;right:8px;background:#2d5016;color:#7cb342;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;}
+
+  /* PROFILE */
+  .profile-hero{background:linear-gradient(160deg,#1a3a0a,#0d1a08);padding:24px 16px;text-align:center;}
+  .profile-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#2d5016,#7cb342);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#fff;margin:0 auto 12px;}
+  .profile-name{font-size:20px;font-weight:800;color:#e8f5e9;}
+  .profile-email{font-size:12px;color:#7a9e6a;margin-top:4px;}
+  .membership{display:inline-block;background:#1a3a0a;border:1px solid #3d6b1e;color:#7cb342;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;margin-top:8px;}
+  .menu-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid #1a2e0d;cursor:pointer;}
+  .menu-item:active{background:#111e0a;}
+  .mi-icon{font-size:20px;width:36px;text-align:center;}
+  .mi-text{flex:1;}
+  .mi-label{font-size:14px;font-weight:600;color:#e8f5e9;}
+  .mi-sub{font-size:11px;color:#5a7a4a;margin-top:2px;}
+  .mi-arrow{color:#3d6b1e;font-size:16px;}
+
+  /* NOTIFICATIONS */
+  .notif-item{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid #111e0a;cursor:pointer;}
+  .notif-item:active{background:#111e0a;}
+  .notif-icon-wrap{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .ni-green{background:#1a3a0a;border:1px solid #2d5016;}
+  .ni-yellow{background:#2a2a0a;border:1px solid #5a5a10;}
+  .notif-body .nb{font-size:13px;font-weight:600;color:#e8f5e9;}
+  .notif-body .ns{font-size:11px;color:#7a9e6a;margin-top:3px;line-height:1.4;}
+  .notif-time{font-size:10px;color:#4a6a38;margin-top:4px;}
+  .unread-dot{width:8px;height:8px;background:#7cb342;border-radius:50%;margin-top:4px;flex-shrink:0;}
+
+  /* PAYMENTS */
+  .pay-card{background:linear-gradient(135deg,#1a3a0a,#0d2208);border:1px solid #2d5016;border-radius:20px;padding:20px;margin:12px 16px;}
+  .pay-card-label{font-size:10px;color:#7cb342;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .pay-balance{font-size:32px;font-weight:900;color:#7cb342;}
+  .pay-balance span{font-size:14px;color:#5a9a2a;}
+  .pay-row{display:flex;justify-content:space-between;margin-top:14px;}
+  .pay-info .pl{font-size:10px;color:#5a7a4a;}
+  .pay-info .pv{font-size:13px;font-weight:600;color:#a5d06a;}
+  .invoice-item{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #111e0a;}
+  .inv-left .il{font-size:14px;font-weight:600;color:#e8f5e9;}
+  .inv-left .is{font-size:11px;color:#5a7a4a;margin-top:2px;}
+  .inv-amount{font-size:16px;font-weight:700;}
+  .inv-paid{color:#7cb342;}
+  .inv-due{color:#ff7043;}
+  .pay-method{background:#111e0a;border:1px solid #1e3410;border-radius:14px;padding:14px 16px;margin:10px 16px;display:flex;align-items:center;gap:12px;}
+  .card-icon{font-size:24px;}
+  .card-details .cd{font-size:13px;font-weight:600;color:#e8f5e9;}
+  .card-details .cs{font-size:11px;color:#5a7a4a;}
+
+  /* CONFIRMATION MODAL */
+  .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:999;align-items:center;justify-content:center;}
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:#0d1a08;border:1px solid #2d5016;border-radius:20px;padding:28px 20px;margin:0 24px;text-align:center;max-width:380px;width:100%;}
+  .modal-icon{font-size:52px;margin-bottom:12px;}
+  .modal-title{font-size:20px;font-weight:800;color:#7cb342;margin-bottom:8px;}
+  .modal-text{font-size:13px;color:#8fba6a;line-height:1.5;margin-bottom:20px;}
+  .modal-btn{background:linear-gradient(135deg,#2d5016,#4a7c28);color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;}
+
+  /* SCROLL */
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:#0a0f07;}
+  ::-webkit-scrollbar-thumb{background:#2d5016;border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab tabon" id="tab-home" onclick="showScreen('screen-home')"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></button>
+  <button class="tab" id="tab-services" onclick="showScreen('screen-services')"><span class="tab-icon">🌿</span><span class="tab-label">Services</span></button>
+  <button class="tab" id="tab-book" onclick="showScreen('screen-book')"><span class="tab-icon">📅</span><span class="tab-label">Book</span></button>
+  <button class="tab" id="tab-gallery" onclick="showScreen('screen-gallery')"><span class="tab-icon">📷</span><span class="tab-label">Gallery</span></button>
+  <button class="tab" id="tab-profile" onclick="showScreen('screen-profile')"><span class="tab-icon">👤</span><span class="tab-label">Profile</span></button>
+</div>
+
+<!-- ===================== HOME ===================== -->
+<div class="screen active" id="screen-home">
+  <div class="app-header">
+    <div class="wordmark">Azteca <span>Lawn Care</span></div>
+    <div class="header-sub">Professional Lawn & Landscape Services</div>
+  </div>
+
+  <div class="hero">
+    <div style="font-size:48px;margin-bottom:8px;">🌱</div>
+    <div class="hero-title">Your Lawn,<br>Our Passion.</div>
+    <div class="hero-sub">Serving the community with pride since 2015</div>
+    <button class="btn-primary" style="max-width:240px;margin:0 auto;" onclick="showScreen('screen-book')">📅 Book a Service</button>
+  </div>
+
+  <div class="stats-row" style="margin-top:16px;">
+    <div class="stat-box"><div class="stat-num">4.9★</div><div class="stat-label">Rating</div></div>
+    <div class="stat-box"><div class="stat-num">850+</div><div class="stat-label">Clients</div></div>
+    <div class="stat-box"><div class="stat-num">9yrs</div><div class="stat-label">Experience</div></div>
+  </div>
+
+  <div class="notif-banner" onclick="showScreen('screen-notifications')">
+    <div class="notif-dot"></div>
+    <div style="flex:1;">
+      <div style="font-size:13px;font-weight:600;color:#e8f5e9;">🔔 Appointment Reminder</div>
+      <div style="font-size:11px;color:#7a9e6a;margin-top:2px;">Lawn mowing scheduled for tomorrow at 9:00 AM</div>
+    </div>
+    <div style="color:#4a7c28;font-size:14px;">›</div>
+  </div>
+
+  <div class="section-title">Quick Access</div>
+  <div class="quick-grid">
+    <div class="quick-card" onclick="showScreen('screen-services')"><div class="qi">🌿</div><div class="ql">Our Services</div></div>
+    <div class="quick-card" onclick="showScreen('screen-book')"><div class="qi">📅</div><div class="ql">Book Now</div></div>
+    <div class="quick-card" onclick="showScreen('screen-reviews')"><div class="qi">⭐</div><div class="ql">Reviews</div></div>
+    <div class="quick-card" onclick="showScreen('screen-map')"><div class="qi">📍</div><div class="ql">Find Us</div></div>
+  </div>
+
+  <div class="section-title">Recent Activity</div>
+  <div class="card" onclick="showScreen('screen-payments')">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:14px;font-weight:700;color:#e8f5e9;">Last Service Completed</div>
+        <div style="font-size:12px;color:#7a9e6a;margin-top:4px;">Full Lawn Mowing + Edging</div>
+        <div style="font-size:11px;color:#5a7a4a;margin-top:2px;">Nov 10, 2024 · $85.00</div>
+      </div>
+      <div style="font-size:28px;">✅</div>
+    </div>
+    <button class="btn-secondary" style="margin-top:12px;width:100%;" onclick="showScreen('screen-payments')">View Invoice</button>
+  </div>
+</div>
+
+<!-- ===================== SERVICES ===================== -->
+<div class="screen" id="screen-services">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">← Back</button>
+    <h2>🌿 Our Services</h2>
+  </div>
+
+  <div class="card" style="padding:12px 16px;">
+    <div style="font-size:12px;color:#8fba6a;line-height:1.5;">Premium lawn care services tailored to your property. Licensed, insured & locally owned.</div>
+  </div>
+
+  <div class="service-card" onclick="showScreen('screen-book')">
+    <div class="service-top">
+      <div><div class="service-name">🌾 Lawn Mowing</div><div class="service-price"><span class="price-from">from</span>$45</div></div>
+      <span class="service-badge">Popular</span>
+    </div>
+    <div class="service-desc">Full mow, trim edges, blow walkways. Available weekly, bi-weekly or monthly schedules.</div>
+    <div><span class="service-badge">Residential</span><span class="service-badge">Commercial</span></div>
+    <button class="btn-accent" style="margin-top:12px;width:100%;" onclick="showScreen('screen-book')">Book Now</button>
+  </div>
+
+  <div class="service-card" onclick="showScreen('screen-book')">
+    <div class="service-top">
+      <div><div class="service-name">✂️ Hedge Trimming</div><div class="service-price"><span class="price-from">from</span>$60</div></div>
+    </div>
+    <div class="service-desc">Shape and trim hedges, shrubs and ornamental bushes for a clean, manicured look.</div>
+    <div><span class="service-badge">Seasonal</span></div>
+    <button class="btn-accent" style="margin-top:12px;width:100%;" onclick="showScreen('screen-book')">Book Now</button>
+  </div>
+
+  <div class="service-card" onclick="showScreen('screen-book')">
+    <div class="service-top">
+      <div><div class="service-name">🍂 Leaf Removal</div><div class="service-price"><span class="price-from">from</span>$75</div></div>
+      <span class="service-badge">Fall Special</span>
+    </div>
+    <div class="service-desc">Complete leaf cleanup and disposal. Keeps your lawn healthy heading into winter.</div>
+    <div><span class="service-badge">Residential</span></div>
+    <button class="btn-accent" style="margin-top:12px;width:100%;" onclick="showScreen('screen-book')">Book Now</button>
+  </div>
+
+  <div class="service-card" onclick="showScreen('screen-book')">
+    <div class="service-top">
+      <div><div class="service-name">💧 Irrigation Setup</div><div class="service-price"><span class="price-from">from</span>$250</div></div>
+    </div>
+    <div class="service-desc">Design and install efficient sprinkler systems for even water coverage across your property.</div>
+    <div><span class="service-badge">Installation</span></div>
+    <button class="btn-accent" style="margin-top:12px;width:100%;" onclick="showScreen('screen-book')">Get Quote</button>
+  </div>
+
+  <div class="service-card" onclick="showScreen('screen-book')">
+    <div class="service-top">
+      <div><div class="service-name">🌸 Landscaping</div><div class="service-price"><span class="price-from">from</span>$120</div></div>
+      <span class="service-badge">Premium</span>
+    </div>
+    <div class="service-desc">Custom planting, mulching, flower bed design and full yard makeovers.</div>
+    <div><span class="service-badge">Design</span><span class="service-badge">Installation</span></div>
+    <button class="btn-accent" style="margin-top:12px;width:100%;" onclick="showScreen('screen-book')">Book Now</button>
+  </div>
+
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ===================== BOOKING ===================== -->
+<div class="screen" id="screen-book">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">← Back</button>
+    <h2>📅 Book Service</h2>
+  </div>
+
+  <div class="booking-step">
+    <div class="step-label">Step 1 — Choose a Service</div>
+    <select class="input-field" style="margin-bottom:0;">
+      <option>🌾 Lawn Mowing — from $45</option>
+      <option>✂️ Hedge Trimming — from $60</option>
+      <option>🍂 Leaf Removal — from $75</option>
+      <option>💧 Irrigation Setup — from $250</option>
+      <option>🌸 Landscaping — from $120</option>
+    </select>
+  </div>
+
+  <div class="booking-step">
+    <div class="step-label">Step 2 — Pick a Date</div>
+    <div class="date-grid">
+      <div class="date-pill" onclick="selectDate(this)"><div class="date-day">MON</div><div class="date-num">18</div></div>
+      <div class="date-pill selected" onclick="selectDate(this)"><div class="date-day">TUE</div><div class="date-num">19</div></div>
+      <div class="date-pill" onclick="selectDate(this)"><div class="date-day">WED</div><div class="date-num">20</div></div>
+      <div class="date-pill" onclick="selectDate(this)"><div class="date-day">THU</div><div class="date-num">21</div></div>
+      <div class="date-pill" onclick="selectDate(this)"><div class="date-day">FRI</div><div class="date-num">22</div></div>
+    </div>
+  </div>
+
+  <div class="booking-step">
+    <div class="step-label">Step 3 — Choose Time</div>
+    <div class="time-grid">
+      <div class="time-pill" onclick="selectTime(this)">8:00 AM</div>
+      <div class="time-pill selected" onclick="selectTime(this)">9:00 AM</div>
+      <div class="time-pill" onclick="selectTime(this)">11:00 AM</div>
+      <div class="time-pill" onclick="selectTime(this)">1:00 PM</div>
+      <div class="time-pill" onclick="selectTime(this)">3:00 PM</div>
+      <div class="time-pill" onclick="selectTime(this)">5:00 PM</div>
+    </div>
+  </div>
+
+  <div class="booking-step">
+    <div class="step-label">Step 4 — Your Details</div>
+    <input class="input-field" type="text" placeholder="Full Name" value="Maria Gonzalez">
+    <input class="input-field" type="text" placeholder="Phone Number" value="(555) 247-8831">
+    <input class="input-field" type="text" placeholder="Service Address" value="1428 Oak Grove Blvd, Austin TX">
+    <input class="input-field" type="text" placeholder="Notes (optional)" style="margin-bottom:0;">
+  </div>
+
+  <div style="margin:12px 16px;">
+    <button class="btn-primary" onclick="document.getElementById('confirmModal').classList.add('show')">✅ Confirm Booking</button>
+  </div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ===================== MAP ===================== -->
+<div class="screen" id="screen-map">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">← Back</button>
+    <h2>📍 Find Us</h2>
+  </div>
+
+  <div class="map-placeholder">
+    <div class="map-grid"></div>
+    <div class="map-pin">📍</div>
+    <div class="map-label">Azteca Lawn Care LLC</div>
+    <div class="map-sub">Austin, Texas</div>
+  </div>
+
+  <div style="margin:12px 16px;">
+    <button class="btn-primary">🗺 Open in Maps</button>
+  </div>
+
+  <div class="info-row"><div class="info-icon">📍</div><div class="info-text"><div class="it">3820 Cedar Ridge Dr, Austin TX 78704</div><div class="is">Main Service Location</div></div></div>
+  <div class="info-row"><div class="info-icon">📞</div><div class="info-text"><div class="it">(512) 874-2290</div><div class="is">Call or text anytime</div></div></div>
+  <div class="info-row"><div class="info-icon">✉️</div><div class="info-text"><div class="it">hello@aztecalawncare.com</div><div class="is">Responses within 2 hours</div></div></div>
+  <div class="info-row"><div class="info-icon">🕐</div><div class="info-text"><div class="it">Mon–Sat: 7:00 AM – 6:00 PM</div><div class="is">Sunday: By appointment only</div></div></div>
+  <div class="info-row"><div class="info-icon">🗺</div><div class="info-text"><div class="it">Service Radius: 35 miles</div><div class="is">Austin, Round Rock, Cedar Park & more</div></div></div>
+
+  <div class="card" style="margin-top:12px;">
+    <div style="font-size:13px;font-weight:700;color:#7cb342;margin-bottom:10px;">Service Areas</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <span class="service-badge" style="font-size:11px;padding:5px 10px;">Austin</span>
+      <span class="service-badge" style="font-size:11px;padding:5px 10px;">Round Rock</span>
+      <span class="service-badge" style="font-size:11px;padding:5px 10px;">Cedar Park</span>
+      <span class="service-badge" style="font-size:11px;padding:5px 10px;">Pflugerville</span>
+      <span class="service-badge" style="font-size:11px;padding:5px 10px;">Georgetown</span>
+      <span class="service-badge" style="font-size:11px;padding:5px 10px;">Kyle</span>
+    </div>
+  </div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ===================== REVIEWS ===================== -->
+<div class="screen" id="screen-reviews">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">← Back</button>
+    <h2>⭐ Reviews</h2>
+  </div>
+
+  <div class="rating-hero">
+    <div class="big-rating">4.9</div>
+    <div class="stars-row">⭐⭐⭐⭐⭐</div>
+    <div class="rating-count">Based on 312 reviews</div>
+  </div>
+
+  <div class="card">
+    <div class="rating-bar-row"><div class="bar-label">5</div><div class="bar-track"><div class="bar-fill" style="width:88%;"></div></div><div style="font-size:11px;color:#6a9c50;width:30px;text-align:right;">274</div></div>
+    <div class="rating-bar-row"><div class="bar-label">4</div><div class="bar-track"><div class="bar-fill" style="width:8%;"></div></div><div style="font-size:11px;color:#6a9c50;width:30px;text-align:right;">25</div></div>
+    <div class="rating-bar-row"><div class="bar-label">3</div><div class="bar-track"><div class="bar-fill" style="width:2%;"></div></div><div style="font-size:11px;color:#6a9c50;width:30px;text-align:right;">8</div></div>
+    <div class="rating-bar-row"><div class="bar-label">2</div><div class="bar-track"><div class="bar-fill" style="width:1%;"></div></div><div style="font-size:11px;color:#6a9c50;width:30px;text-align:right;">3</div></div>
+    <div class="rating-bar-row"><div class="bar-label">1</div><div class="bar-track"><div class="bar-fill" style="width:1%;"></div></div><div style="font-size:11px;color:#6a9c50;width:30px;text-align:right;">2</div></div>
+  </div>
+
+  <div class="review-card">
+    <div class="reviewer-row"><div class="avatar">JR</div><div><div class="reviewer-name">James Rodriguez</div><div style="font-size:13px;color:#f9a825;">⭐⭐⭐⭐⭐</div><div class="review-date">November 12, 2024</div></div></div>
+    <div class="review-text">"Azteca has been taking care of my lawn for 2 years now. Always on time, always professional. My yard has never looked better. Highly recommend!"</div>
+  </div>
+
+  <div class="review-card">
+    <div class="reviewer-row"><div class="avatar">SL</div><div><div class="reviewer-name">Sarah Lin</div><div style="font-size:13px;color:#f9a825;">⭐⭐⭐⭐⭐</div><div class="review-date">October 28, 2024</div></div></div>
+    <div class="review-text">"Incredible service! They transformed my overgrown backyard into a beautiful space. The team was friendly, fast, and the price was very fair."</div>
+  </div>
+
+  <div class="review-card">
+    <div class="reviewer-row"><div class="avatar">DM</div><div><div class="reviewer-name">David Morales</div><div style="font-size:13px;color:#f9a825;">⭐⭐⭐⭐⭐</div><div class="review-date">October 15, 2024</div></div></div>
+    <div class="review-text">"Best lawn care company in Austin. Responsive, thorough, and they always leave the property spotless. 10/10 would recommend to any neighbor."</div>
+  </div>
+
+  <div class="review-card">
+    <div class="reviewer-row"><div class="avatar">AP</div><div><div class="reviewer-name">Angela Peters</div><div style="font-size:13px;color:#f9a825;">⭐⭐⭐⭐☆</div><div class="review-date">September 30, 2024</div></div></div>
+    <div class="review-text">"Great work on our hedge trimming. A tiny bit late but they communicated well ahead of time. Will definitely book again."</div>
+  </div>
+
+  <div style="margin:12px 16px;">
+    <button class="btn-secondary" style="width:100%;">Write a Review ✍️</button>
+  </div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ===================== GALLERY ===================== -->
+<div class="screen" id="screen-gallery">
+  <div class="screen-header">
+    <h2>📷 Photo Gallery</h2>
+  </div>
+
+  <div class="card" style="padding:12px 16px;">
+    <div style="font-size:12px;color:#8fba6a;">Real results from real properties. Before & after transformations by Azteca Lawn Care.</div>
+  </div>
+
+  <div class="section-title">Before & After</div>
+  <div class="gallery-grid">
+    <div class="gallery-item" style="background:linear-gradient(135deg,#0d1a08,#1a3a0a);">
+      <span>🌿</span><div class="gi-label">Lawn Mow</div><div class="gi-badge">After</div>
+    </div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#1a1200,#2a2000);">
+      <span>🍂</span><div class="gi-label">Leaf Cleanup</div><div class="gi-badge">Before</div>
+    </div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#0a1a0a,#1e3a1e);">
+      <span>✂️</span><div class="gi-label">Hedge Trim</div><div class="gi-badge">After</div>
+    </div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#0d2208,#1a4010);">
+      <span>🌸</span><div class="gi-label">Landscaping</div><div class="gi-badge">After</div>
+    </div>
+  </div>
+
+  <div class="section-title">Recent Projects</div>
+  <div class="gallery-grid">
+    <div class="gallery-item" style="background:linear-gradient(135deg,#082008,#143614);">
+      <span>💧</span><div class="gi-label">Irrigation</div>
+    </div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#0a1a05,#183010);">
+      <span>🌱</span><div class="gi-label">New Sod</div>
+    </div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#1a0d08,#2a1808);">
+      <span>🪨</span><div class="gi-label">Rock Border</div>
+    </div>
+    <div class="gallery-item" style="background:linear-gradient(135deg,#0d1a08,#152808);">
+      <span>🌳</span><div class="gi-label">Tree Trim</div>
+    </div>
+  </div>
+
+  <div style="margin:12px 16px;">
+    <button class="btn-secondary" style="width:100%;" onclick="showScreen('screen-book')">📅 Book a Service Like These</button>
+  </div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ===================== PROFILE ===================== -->
+<div class="screen" id="screen-profile">
+  <div class="profile-hero">
+    <div class="profile-avatar">MG</div>
+    <div class="profile-name">Maria Gonzalez</div>
+    <div class="profile-email">maria.gonzalez@email.com</div>
+    <div class="membership">⭐ Loyal Customer — 2 yrs</div>
+  </div>
+
+  <div class="card-row" style="margin-top:12px;">
+    <div class="card-half" style="text-align:center;"><div style="font-size:22px;font-weight:800;color:#7cb342;">14</div><div style="font-size:11px;color:#6a9c50;">Services Booked</div></div>
+    <div class="card-half" style="text-align:center;"><div style="font-size:22px;font-weight:800;color:#7cb342;">$940</div><div style="font-size:11px;color:#6a9c50;">Total Spent</div></div>
+    <div class="card-half" style="text-align:center;"><div style="font-size:22px;font-weight:800;color:#7cb342;">4.9★</div><div style="font-size:11px;color:#6a9c50;">Avg Rating</div></div>
+  </div>
+
+  <div class="menu-item" onclick="showScreen('screen-book')"><div class="mi-icon">📅</div><div class="mi-text"><div class="mi-label">My Appointments</div><div class="mi-sub">View upcoming & past bookings</div></div><div class="mi-arrow">›</div></div>
+  <div class="menu-item" onclick="showScreen('screen-payments')"><div class="mi-icon">💳</div><div class="mi-text"><div class="mi-label">Payments & Invoices</div><div class="mi-sub">Billing history & methods</div></div><div class="mi-arrow">›</div></div>
+  <div class="menu-item" onclick="showScreen('screen-notifications')"><div class="mi-icon">🔔</div><div class="mi-text"><div class="mi-label">Notifications</div><div class="mi-sub">Reminders & alerts</div></div><div class="mi-arrow">›</div></div>
+  <div class="menu-item" onclick="showScreen('screen-reviews')"><div class="mi-icon">⭐</div><div class="mi-text"><div class="mi-label">My Reviews</div><div class="mi-sub">View & submit feedback</div></div><div class="mi-arrow">›</div></div>
+  <div class="menu-item" onclick="showScreen('screen-map')"><div class="mi-icon">📍</div><div class="mi-text"><div class="mi-label">Service Addresses</div><div class="mi-sub">Manage saved locations</div></div><div class="mi-arrow">›</div></div>
+  <div class="menu-item"><div class="mi-icon">⚙️</div><div class="mi-text"><div class="mi-label">Account Settings</div><div class="mi-sub">Edit profile & preferences</div></div><div class="mi-arrow">›</div></div>
+
+  <div style="margin:16px;"><button class="btn-secondary" style="width:100%;color:#ff7043;border-color:#5a1a0a;">Sign Out</button></div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ===================== NOTIFICATIONS ===================== -->
+<div class="screen" id="screen-notifications">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-profile')">← Back</button>
+    <h2>🔔 Notifications</h2>
+  </div>
+
+  <div style="padding:10px 16px 4px;display:flex;justify-content:space-between;align-items:center;">
+    <div style="font-size:12px;color:#5a7a4a;">4 new notifications</div>
+    <div style="font-size:12px;color:#7cb342;cursor:pointer;">Mark all read</div>
+  </div>
+
+  <div class="notif-item" onclick="showScreen('screen-book')">
+    <div class="notif-icon-wrap ni-green">🌿</div>
+    <div class="notif-body" style="flex:1;"><div class="nb">Appointment Tomorrow!</div><div class="ns">Your lawn mowing is confirmed for Nov 19 at 9:00 AM. Carlos will be your technician.</div><div class="notif-time">2 hours ago</div></div>
+    <div class="unread-dot"></div>
+  </div>
+
+  <div class="notif-item" onclick="showScreen('screen-payments')">
+    <div class="notif-icon-wrap ni-green">💳</div>
+    <div class="notif-body" style="flex:1;"><div class="nb">Payment Received</div><div class="ns">Your payment of $85.00 for Lawn Mowing on Nov 10 was processed successfully.</div><div class="notif-time">3 days ago</div></div>
+    <div class="unread-dot"></div>
+  </div>
+
+  <div class="notif-item" onclick="showScreen('screen-services')">
+    <div class="notif-icon-wrap ni-yellow">🍂</div>
+    <div class="notif-body" style="flex:1;"><div class="nb">Fall Cleanup Special 🍂</div><div class="ns">Book leaf removal in November and get 15% off. Limited slots available — act fast!</div><div class="notif-time">5 days ago</div></div>
+    <div class="unread-dot"></div>
+  </div>
+
+  <div class="notif-item" onclick="showScreen('screen-reviews')">
+    <div class="notif-icon-wrap ni-yellow">⭐</div>
+    <div class="notif-body" style="flex:1;"><div class="nb">How was your service?</div><div class="ns">Please rate your recent Hedge Trimming on Oct 28. Your feedback helps us grow!</div><div class="notif-time">Nov 1</div></div>
+    <div class="unread-dot"></div>
+  </div>
+
+  <div class="notif-item">
+    <div class="notif-icon-wrap ni-green">✅</div>
+    <div class="notif-body" style="flex:1;"><div class="nb">Service Completed</div><div class="ns">Hedge trimming at 1428 Oak Grove Blvd was marked complete by your technician.</div><div class="notif-time">Oct 28</div></div>
+  </div>
+
+  <div class="notif-item">
+    <div class="notif-icon-wrap ni-green">📅</div>
+    <div class="notif-body" style="flex:1;"><div class="nb">Booking Confirmed</div><div class="ns">Your hedge trimming appointment for Oct 28 at 1:00 PM has been confirmed.</div><div class="notif-time">Oct 25</div></div>
+  </div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ===================== PAYMENTS ===================== -->
+<div class="screen" id="screen-payments">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-profile')">← Back</button>
+    <h2>💳 Payments</h2>
+  </div>
+
+  <div class="pay-card">
+    <div class="pay-card-label">Account Balance</div>
+    <div class="pay-balance">$0.00 <span>all paid up ✓</span></div>
+    <div class="pay-row">
+      <div class="pay-info"><div class="pl">Member Since</div><div class="pv">Jan 2023</div></div>
+      <div class="pay-info"><div class="pl">Total Spent</div><div class="pv">$940.00</div></div>
+      <div class="pay-info"><div class="pl">Services</div><div class="pv">14 booked</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">Payment Methods</div>
+  <div class="pay-method">
+    <div class="card-icon">💳</div>
+    <div class="card-details" style="flex:1;"><div class="cd">Visa •••• 4821</div><div class="cs">Expires 08/26 · Default</div></div>
+    <div style="background:#1a3a0a;border:1px solid #2d5016;color:#7cb342;font-size:10px;font-weight:700;padding:4px 8px;border-radius:20px;">Default</div>
+  </div>
+  <div style="margin:0 16px 4px;">
+    <button class="btn-secondary" style="width:100%;font-size:12px;">+ Add Payment Method</button>
+  </div>
+
+  <div class="section-title">Recent Invoices</div>
+
+  <div class="invoice-item">
+    <div class="inv-left"><div class="il">🌾 Lawn Mowing</div><div class="is">Nov 10, 2024</div></div>
+    <div><div class="inv-amount inv-paid">$85.00</div><div style="font-size:10px;color:#5a7a4a;text-align:right;">Paid</div></div>
+  </div>
+  <div class="invoice-item">
+    <div class="inv-left"><div class="il">✂️ Hedge Trimming</div><div class="is">Oct 28, 2024</div></div>
+    <div><div class="inv-amount inv-paid">$75.00</div><div style="font-size:10px;color:#5a7a4a;text-align:right;">Paid</div></div>
+  </div>
+  <div class="invoice-item">
+    <div class="inv-left"><div class="il">🌾 Lawn Mowing</div><div class="is">Oct 12, 2024</div></div>
+    <div><div class="inv-amount inv-paid">$85.00</div><div style="font-size:10px;color:#5a7a4a;text-align:right;">Paid</div></div>
+  </div>
+  <div class="invoice-item">
+    <div class="inv-left"><div class="il">🌸 Landscaping</div><div class="is">Sep 5, 2024</div></div>
+    <div><div class="inv-amount inv-paid">$220.00</div><div style="font-size:10px;color:#5a7a4a;text-align:right;">Paid</div></div>
+  </div>
+  <div class="invoice-item">
+    <div class="inv-left"><div class="il">💧 Irrigation Service</div><div class="is">Upcoming Nov 25</div></div>
+    <div><div class="inv-amount inv-due">$310.00</div><div style="font-size:10px;color:#ff7043;text-align:right;">Due</div></div>
+  </div>
+
+  <div style="margin:12px 16px;">
+    <button class="btn-primary">💳 Pay Now — $310.00</button>
+  </div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-icon">🌿</div>
+    <div class="modal-title">Booking Confirmed!</div>
+    <div class="modal-text">Your lawn service has been scheduled for<br><strong style="color:#7cb342;">Tuesday, Nov 19 at 9:00 AM</strong><br><br>You'll receive a reminder notification the evening before. Our team looks forward to serving you!</div>
+    <button class="modal-btn" onclick="document.getElementById('confirmModal').classList.remove('show');showScreen('screen-notifications')">🔔 View Reminders</button>
+    <button style="background:none;border:none;color:#5a7a4a;font-size:13px;margin-top:12px;cursor:pointer;width:100%;" onclick="document.getElementById('confirmModal').classList.remove('show');showScreen('screen-home')">Back to Home</button>
+  </div>
+</div>
+
+<script>
+function showScreen(id){
+  var s=document.querySelectorAll('.screen');
+  for(var i=0;i<s.length;i++){s[i].classList.remove('active');}
+  var el=document.getElementById(id);
+  if(el){el.classList.add('active');}
+  var t=document.querySelectorAll('.tab');
+  for(var j=0;j<t.length;j++){t[j].classList.remove('tabon');}
+  var bt=document.getElementById('tab-'+id.replace('screen-',''));
+  if(bt){bt.classList.add('tabon');}
+  window.scrollTo(0,0);
+}
+
+function selectDate(el){
+  var pills=document.querySelectorAll('.date-pill');
+  for(var i=0;i<pills.length;i++){pills[i].classList.remove('selected');}
+  el.classList.add('selected');
+}
+
+function selectTime(el){
+  var pills=document.querySelectorAll('.time-pill');
+  for(var i=0;i<pills.length;i++){pills[i].classList.remove('selected');}
+  el.classList.add('selected');
+}
+</script>
+<style>.screen{display:none!important}.screen.active{display:block!important}.tab.tabon{opacity:1!important;filter:brightness(1.4)}</style>
+<script>
+(function(){
+  function showScreen(id){
+    if(id && id.indexOf('screen-')!==0){id='screen-'+id;}
+    var s=document.querySelectorAll('.screen');
+    for(var i=0;i<s.length;i++){s[i].classList.remove('active');}
+    var el=document.getElementById(id)||document.querySelector('.screen[data-screen="'+id.replace('screen-','')+'"]');
+    if(el){el.classList.add('active');}
+    var t=document.querySelectorAll('.tab');
+    for(var j=0;j<t.length;j++){t[j].classList.remove('tabon');}
+    var bt=document.getElementById('tab-'+id.replace('screen-',''));
+    if(bt){bt.classList.add('tabon');}
+    window.scrollTo(0,0);
+  }
+  window.showScreen=showScreen;
+  document.addEventListener('DOMContentLoaded',function(){
+    // Make sure at least one screen is visible on load.
+    var screens=document.querySelectorAll('.screen');
+    if(screens.length){
+      var anyActive=document.querySelector('.screen.active');
+      if(!anyActive){screens[0].classList.add('active');}
+    }
+    // Backup: wire any element that references showScreen via data-nav too.
+    var navs=document.querySelectorAll('[data-nav]');
+    for(var k=0;k<navs.length;k++){
+      (function(n){n.addEventListener('click',function(){showScreen(n.getAttribute('data-nav'));});})(navs[k]);
+    }
+  });
+})();
+</script></body>
+</html>
